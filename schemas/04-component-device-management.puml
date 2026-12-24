@@ -1,0 +1,42 @@
+@startuml 04-component-device-management
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Компонентная диаграмма - сервис управления устройствами
+
+Container_Ext(apiGateway, "API Gateway", "Маршрутизирует пользовательские запросы")
+Container_Ext(homeService, "Сервис управления домом", "Предоставляет сведения о домах и помещениях")
+Container_Ext(iotDevices, "Устройства теплого дома", "Передают состояние и исполняют команды")
+Container_Ext(messageBroker, "Брокер сообщений", "Доставляет события и команды")
+ContainerDb_Ext(deviceDb, "БД устройств", "PostgreSQL", "Устройства, типы, настройки и состояния")
+
+Container_Boundary(deviceService, "Сервис управления устройствами") {
+    Component(deviceApi, "Device API", "REST Controller", "Принимает команды регистрации, настройки, размещения и удаления устройств")
+    Component(deviceApplication, "Device Application Service", "Application Service", "Координирует сценарии управления устройствами")
+    Component(deviceDomain, "Device Domain Model", "Domain Model", "Устройства, датчики, типы и правила изменения состояния")
+    Component(stateIngestion, "State Ingestion", "MQTT/HTTP Consumer", "Принимает и нормализует состояние оборудования")
+    Component(commandHandler, "Device Command Handler", "Event Consumer", "Получает команды управления устройствами")
+    Component(deviceRepository, "Device Repository", "Repository", "Сохраняет устройства и их состояние")
+    Component(deviceEventPublisher, "Device Event Publisher", "Event Producer", "Публикует изменения состояния устройства")
+    Component(homeClient, "Home Service Client", "REST Client", "Проверяет существование дома и помещения")
+    Component(deviceAdapter, "Device Protocol Adapter", "MQTT/HTTP Client", "Отправляет команды физическим устройствам")
+}
+
+Rel(apiGateway, deviceApi, "Вызывает API управления", "REST/JSON, HTTPS")
+Rel(deviceApi, deviceApplication, "Передаёт команды и запросы")
+Rel(deviceApplication, deviceDomain, "Применяет бизнес-правила")
+Rel(deviceApplication, deviceRepository, "Читает и сохраняет устройства")
+Rel(deviceApplication, homeClient, "Проверяет размещение")
+Rel(homeClient, homeService, "Запрашивает дом и помещение", "REST/JSON, HTTPS")
+Rel(iotDevices, stateIngestion, "Передают состояние", "MQTT/HTTPS")
+Rel(stateIngestion, deviceDomain, "Обновляет состояние")
+Rel(stateIngestion, deviceRepository, "Сохраняет состояние")
+Rel(stateIngestion, deviceEventPublisher, "Передаёт событие")
+Rel(messageBroker, commandHandler, "Доставляет команды", "Events")
+Rel(commandHandler, deviceDomain, "Проверяет допустимость команды")
+Rel(commandHandler, deviceAdapter, "Передаёт команду")
+Rel(deviceAdapter, iotDevices, "Управляет устройством", "MQTT/HTTPS")
+Rel(deviceEventPublisher, messageBroker, "Публикует изменения состояния", "Events")
+Rel(deviceRepository, deviceDb, "Читает и записывает", "SQL")
+
+SHOW_LEGEND()
+@enduml

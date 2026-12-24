@@ -1,0 +1,69 @@
+@startuml 09-code-domain-model
+
+title Диаграмма кода - ключевые сущности доменной модели «Тёплый дом»
+left to right direction
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+
+package "Пользователи и доступ" as Identity {
+    class Principal <<Entity>>
+    class UserProfile <<Entity>>
+    class Group <<Entity>>
+    class Permission <<Value Object>>
+}
+
+package "Управление домом" as HomeManagement {
+    class Home <<Aggregate Root>>
+    class Room <<Entity>>
+    class HomeAccess <<Entity>>
+}
+
+package "Управление устройствами" as DeviceManagement {
+    class Device <<Aggregate Root>>
+    class Sensor <<Entity>>
+    class HeatingDevice <<Entity>>
+    class DeviceType <<Value Object>>
+    class DeviceState <<Value Object>>
+}
+
+package "Телеметрия" as Telemetry {
+    class Measurement <<Aggregate Root>>
+    class MeasurementValue <<Value Object>>
+    class MeasurementUnit <<Value Object>>
+}
+
+package "Управление климатом" as ClimateManagement {
+    class ClimatePolicy <<Aggregate Root>>
+    class TargetTemperature <<Value Object>>
+    class OperatingMode <<Value Object>>
+    class ControlRule <<Entity>>
+    class Schedule <<Entity>>
+    class ClimateCommand <<Entity>>
+}
+
+Principal "1" *-- "1" UserProfile : имеет
+Group "0..*" o-- "0..*" Principal : включает
+Principal "0..*" -- "0..*" Permission : получает
+Group "0..*" -- "0..*" Permission : получает
+Home "1" *-- "1..*" Room : состоит из
+Home "1" *-- "0..*" HomeAccess : предоставляет
+HomeAccess "0..*" --> "1" Principal : назначен
+Device "0..*" --> "1" Home : установлен в
+Device "0..*" --> "0..1" Room : размещён в
+Device "1" *-- "1" DeviceType : имеет тип
+Device "1" *-- "1" DeviceState : имеет состояние
+Sensor --|> Device : специализация
+HeatingDevice --|> Device : специализация
+Measurement "0..*" --> "1" Sensor : получено от
+Measurement "1" *-- "1" MeasurementValue : содержит
+MeasurementValue "1" *-- "1" MeasurementUnit : измеряется в
+ClimatePolicy "0..*" --> "1" Room : действует для
+ClimatePolicy "1" *-- "1" TargetTemperature : задаёт
+ClimatePolicy "1" *-- "1" OperatingMode : использует
+ClimatePolicy "1" *-- "0..*" ControlRule : содержит
+ClimatePolicy "1" *-- "0..*" Schedule : активируется по
+ControlRule ..> Measurement : оценивает
+ControlRule ..> ClimateCommand : создаёт
+ClimateCommand "0..*" --> "1" HeatingDevice : адресована
+
+@enduml

@@ -1,0 +1,32 @@
+@startuml 07-component-home-management
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Компонентная диаграмма - сервис управления домом
+
+Container_Ext(apiGateway, "API Gateway", "Маршрутизирует пользовательские запросы")
+Container_Ext(identityService, "Сервис пользователей и доступа", "Проверяет пользователей и права")
+ContainerDb_Ext(homeDb, "БД домов", "PostgreSQL", "Дома, помещения и назначения доступа")
+
+Container_Boundary(homeService, "Сервис управления домом") {
+    Component(homeApi, "Home API", "REST Controller", "Принимает команды управления домами, помещениями и доступом")
+    Component(homeApplication, "Home Application Service", "Application Service", "Координирует сценарии управления домом")
+    Component(homeDomain, "Home Domain Model", "Domain Model", "Дома, помещения и правила их изменения")
+    Component(accessPolicy, "Home Access Policy", "Domain Service", "Проверяет право пользователя на дом или помещение")
+    Component(homeRepository, "Home Repository", "Repository", "Сохраняет дома и помещения")
+    Component(accessRepository, "Home Access Repository", "Repository", "Сохраняет назначения доступа к дому")
+    Component(identityClient, "Identity Service Client", "REST Client", "Проверяет существование principal и его глобальные права")
+}
+
+Rel(apiGateway, homeApi, "Управляет домами и помещениями", "REST/JSON, HTTPS")
+Rel(homeApi, homeApplication, "Передаёт команды и запросы")
+Rel(homeApplication, homeDomain, "Применяет бизнес-правила")
+Rel(homeApplication, accessPolicy, "Проверяет доступ")
+Rel(homeApplication, homeRepository, "Читает и сохраняет дома")
+Rel(homeApplication, accessRepository, "Читает и сохраняет назначения")
+Rel(accessPolicy, identityClient, "Проверяет principal и права")
+Rel(identityClient, identityService, "Запрашивает пользователя и права", "REST/JSON, HTTPS")
+Rel(homeRepository, homeDb, "Читает и записывает", "SQL")
+Rel(accessRepository, homeDb, "Читает и записывает", "SQL")
+
+SHOW_LEGEND()
+@enduml

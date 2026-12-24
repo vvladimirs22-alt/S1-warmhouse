@@ -1,0 +1,43 @@
+@startuml 06-component-climate-management
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Компонентная диаграмма - сервис управления климатом
+
+Container_Ext(apiGateway, "API Gateway", "Маршрутизирует пользовательские запросы")
+Container_Ext(homeService, "Сервис управления домом", "Предоставляет структуру дома")
+Container_Ext(messageBroker, "Брокер сообщений", "Доставляет показания и команды")
+System_Ext(notificationService, "Сервис уведомлений", "Доставляет предупреждения пользователям")
+ContainerDb_Ext(climateDb, "БД климата", "PostgreSQL", "Настройки, правила и расписания")
+
+Container_Boundary(climateService, "Сервис управления климатом") {
+    Component(climateApi, "Climate API", "REST Controller", "Принимает настройки целевой температуры, правил, расписаний и сценариев")
+    Component(climateApplication, "Climate Application Service", "Application Service", "Координирует пользовательские сценарии управления климатом")
+    Component(climateDomain, "Climate Domain Model", "Domain Model", "Режимы работы, правила и ограничения управления")
+    Component(telemetryConsumer, "Telemetry Consumer", "Event Consumer", "Получает проверенные показания температуры")
+    Component(controlEngine, "Climate Control Engine", "Domain Service", "Сопоставляет показания с целевой температурой и формирует команды")
+    Component(scheduleRunner, "Schedule Runner", "Scheduler", "Активирует правила и сценарии по расписанию")
+    Component(commandPublisher, "Climate Command Publisher", "Event Producer", "Публикует команды отопительным устройствам")
+    Component(climateRepository, "Climate Repository", "Repository", "Сохраняет настройки, правила и расписания")
+    Component(homeClient, "Home Service Client", "REST Client", "Получает помещения и привязки")
+    Component(notificationClient, "Notification Client", "REST Client", "Отправляет предупреждения")
+}
+
+Rel(apiGateway, climateApi, "Управляет климатом", "REST/JSON, HTTPS")
+Rel(climateApi, climateApplication, "Передаёт команды и запросы")
+Rel(climateApplication, climateDomain, "Применяет бизнес-правила")
+Rel(climateApplication, climateRepository, "Читает и сохраняет настройки")
+Rel(climateApplication, homeClient, "Запрашивает структуру дома")
+Rel(homeClient, homeService, "Получает помещения", "REST/JSON, HTTPS")
+Rel(messageBroker, telemetryConsumer, "Доставляет TelemetryReceived", "Events")
+Rel(telemetryConsumer, controlEngine, "Передаёт показание")
+Rel(scheduleRunner, climateRepository, "Читает активные расписания")
+Rel(scheduleRunner, controlEngine, "Запускает оценку правила")
+Rel(controlEngine, climateDomain, "Проверяет правило и режим")
+Rel(controlEngine, commandPublisher, "Передаёт команду")
+Rel(commandPublisher, messageBroker, "Публикует ClimateCommand", "Events")
+Rel(controlEngine, notificationClient, "Передаёт предупреждение")
+Rel(notificationClient, notificationService, "Отправляет уведомление", "REST/JSON, HTTPS")
+Rel(climateRepository, climateDb, "Читает и записывает", "SQL")
+
+SHOW_LEGEND()
+@enduml
