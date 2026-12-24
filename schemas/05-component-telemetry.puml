@@ -1,0 +1,34 @@
+@startuml 05-component-telemetry
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Компонентная диаграмма - сервис телеметрии
+
+Container_Ext(apiGateway, "API Gateway", "Маршрутизирует пользовательские запросы")
+Container_Ext(iotDevices, "Датчики", "Передают показания")
+Container_Ext(messageBroker, "Брокер сообщений", "Доставляет события телеметрии")
+ContainerDb_Ext(telemetryDb, "БД телеметрии", "TimescaleDB", "История показаний и агрегаты")
+
+Container_Boundary(telemetryService, "Сервис телеметрии") {
+    Component(queryApi, "Telemetry Query API", "REST Controller", "Возвращает текущие, исторические и агрегированные значения")
+    Component(ingestionApi, "Telemetry Ingestion API", "MQTT/HTTP Endpoint", "Принимает показания датчиков")
+    Component(telemetryValidator, "Telemetry Validator", "Domain Service", "Проверяет формат, единицу измерения, диапазон и время показания")
+    Component(telemetryApplication, "Telemetry Application Service", "Application Service", "Координирует приём и чтение телеметрии")
+    Component(telemetryRepository, "Telemetry Repository", "Repository", "Сохраняет и читает временные ряды")
+    Component(aggregationService, "Aggregation Service", "Domain Service", "Рассчитывает агрегаты за период")
+    Component(telemetryPublisher, "Telemetry Event Publisher", "Event Producer", "Публикует проверенные показания")
+}
+
+Rel(apiGateway, queryApi, "Запрашивает телеметрию", "REST/JSON, HTTPS")
+Rel(iotDevices, ingestionApi, "Передают показания", "MQTT/HTTPS")
+Rel(ingestionApi, telemetryValidator, "Передаёт показание на проверку")
+Rel(ingestionApi, telemetryApplication, "Передаёт корректное показание")
+Rel(queryApi, telemetryApplication, "Передаёт запрос")
+Rel(telemetryApplication, telemetryRepository, "Сохраняет и читает показания")
+Rel(telemetryApplication, aggregationService, "Запрашивает агрегацию")
+Rel(aggregationService, telemetryRepository, "Читает временной ряд")
+Rel(telemetryApplication, telemetryPublisher, "Передаёт проверенное показание")
+Rel(telemetryPublisher, messageBroker, "Публикует TelemetryReceived", "Events")
+Rel(telemetryRepository, telemetryDb, "Читает и записывает", "SQL")
+
+SHOW_LEGEND()
+@enduml

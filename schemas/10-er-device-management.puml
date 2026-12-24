@@ -1,0 +1,136 @@
+@startuml 10-er-device-management
+
+title ER-диаграмма БД сервиса управления устройствами
+
+hide circle
+skinparam linetype ortho
+skinparam entity {
+    BackgroundColor White
+    BorderColor #2F5597
+    FontColor #1F1F1F
+}
+
+entity "device_category" as device_category {
+    * id : UUID <<PK>>
+    --
+    * code : VARCHAR(50) <<UQ>>
+    * name : VARCHAR(100)
+    description : TEXT
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+}
+
+entity "device_type" as device_type {
+    * id : UUID <<PK>>
+    --
+    * category_id : UUID <<FK>>
+    * code : VARCHAR(50) <<UQ>>
+    * name : VARCHAR(100)
+    description : TEXT
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+}
+
+entity "device" as device {
+    * id : UUID <<PK>>
+    --
+    * type_id : UUID <<FK>>
+    * house_id : UUID <<External ID>>
+    room_id : UUID <<External ID>>
+    * serial_number : VARCHAR(100) <<UQ>>
+    * name : VARCHAR(100)
+    * lifecycle_status : VARCHAR(20)
+    firmware_version : VARCHAR(50)
+    * registered_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+}
+
+entity "device_state" as device_state {
+    * device_id : UUID <<PK, FK>>
+    --
+    * power_state : VARCHAR(20)
+    * health_status : VARCHAR(20)
+    last_seen_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+}
+
+entity "temperature_sensor_spec" as temperature_sensor_spec {
+    * device_id : UUID <<PK, FK>>
+    --
+    * measurement_unit : VARCHAR(10)
+    * minimum_value : DECIMAL(6,2)
+    * maximum_value : DECIMAL(6,2)
+    * accuracy : DECIMAL(5,2)
+    * sampling_interval_seconds : INTEGER
+    * calibration_offset : DECIMAL(6,2)
+}
+
+entity "heating_device_spec" as heating_device_spec {
+    * device_id : UUID <<PK, FK>>
+    --
+    * rated_power_watts : INTEGER
+    * minimum_target_temperature : DECIMAL(5,2)
+    * maximum_target_temperature : DECIMAL(5,2)
+    * supports_power_control : BOOLEAN
+    * supports_modulation : BOOLEAN
+}
+
+entity "setting_definition" as setting_definition {
+    * id : UUID <<PK>>
+    --
+    * device_type_id : UUID <<FK>>
+    * setting_key : VARCHAR(100) <<UQ(device_type_id, setting_key)>>
+    * name : VARCHAR(100)
+    * value_type : VARCHAR(20)
+    default_value : TEXT
+    * is_required : BOOLEAN
+    description : TEXT
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+}
+
+entity "device_setting" as device_setting {
+    * device_id : UUID <<PK, FK>>
+    * definition_id : UUID <<PK, FK>>
+    --
+    * setting_value : TEXT
+    * updated_at : TIMESTAMPTZ
+}
+
+device_category ||--o{ device_type : "объединяет типы"
+device_type ||--o{ device : "определяет тип"
+device_type ||--o{ setting_definition : "задаёт доступные настройки"
+device ||--o| device_state : "имеет текущее состояние"
+device ||--o| temperature_sensor_spec : "имеет характеристики датчика"
+device ||--o| heating_device_spec : "имеет характеристики отопления"
+device ||--o{ device_setting : "имеет значения настроек"
+setting_definition ||--o{ device_setting : "определяет настройку"
+
+note right of device
+  house_id и room_id принадлежат контексту
+  «Управление домом» и не являются SQL FK.
+  Их корректность проверяется через API или события.
+
+  Запись характеристик создаётся только для подходящей
+  категории устройства: датчик или отопительное устройство.
+end note
+
+note right of temperature_sensor_spec
+  Текущие и исторические измерения температуры
+  хранятся в БД сервиса телеметрии.
+end note
+
+note right of heating_device_spec
+  Целевая температура, режимы, правила и расписания
+  хранятся в БД сервиса управления климатом.
+end note
+
+legend left
+  |= Обозначение |= Значение |
+  | PK | Первичный ключ |
+  | FK | Внешний ключ внутри БД устройств |
+  | UQ | Уникальное ограничение |
+  | External ID | Идентификатор сущности другого сервиса |
+endlegend
+
+@enduml

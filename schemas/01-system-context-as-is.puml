@@ -1,0 +1,16 @@
+@startuml 01-system-context-as-is
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Smart Home - Текущее состояние
+
+Person(user, "Пользователь", "Управляет датчиками и просматривает текущую температуру")
+System(warmHouse, "Smart Home", "Регистрирует датчики, хранит их параметры и предоставляет HTTP API")
+System_Ext(sensors, "Датчики температуры", "Измеряют температуру в помещениях и передают показания агрегатору")
+System_Ext(temperatureApi, "Temperature API", "Агрегирует показания датчиков; в текущем MVP имитирует их случайными значениями")
+
+Rel(user, warmHouse, "Создаёт, просматривает, изменяет и удаляет записи датчиков; запрашивает температуру", "REST/JSON, HTTP")
+Rel(sensors, temperatureApi, "Передают показания температуры", "REST/JSON, HTTP")
+Rel(warmHouse, temperatureApi, "Синхронно запрашивает актуальные показания по помещению или идентификатору датчика", "REST/JSON, HTTP")
+
+SHOW_LEGEND()
+@enduml

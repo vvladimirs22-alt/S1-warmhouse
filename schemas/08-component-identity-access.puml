@@ -1,0 +1,36 @@
+@startuml 08-component-identity-access
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Компонентная диаграмма - сервис пользователей и доступа
+
+Container_Ext(apiGateway, "API Gateway", "Проверяет токены и маршрутизирует запросы")
+ContainerDb_Ext(identityDb, "БД пользователей", "PostgreSQL", "Пользователи, группы, профили и права")
+
+Container_Boundary(identityService, "Сервис пользователей и доступа") {
+    Component(authApi, "Authentication API", "REST Controller", "Регистрирует и аутентифицирует пользователей, обновляет токены")
+    Component(profileApi, "Profile API", "REST Controller", "Управляет профилем пользователя")
+    Component(accessApi, "Access Management API", "REST Controller", "Управляет группами, ролями и правами")
+    Component(authService, "Authentication Service", "Application Service", "Проверяет учётные данные и управляет сессиями")
+    Component(accessService, "Authorization Service", "Domain Service", "Вычисляет разрешения пользователя и группы")
+    Component(tokenService, "Token Service", "Domain Service", "Выпускает и проверяет access и refresh токены")
+    Component(passwordHasher, "Password Hasher", "Infrastructure Service", "Безопасно хеширует и проверяет пароли")
+    Component(principalRepository, "Principal Repository", "Repository", "Сохраняет пользователей и группы")
+    Component(permissionRepository, "Permission Repository", "Repository", "Сохраняет роли и права")
+}
+
+Rel(apiGateway, authApi, "Регистрирует и аутентифицирует", "REST/JSON, HTTPS")
+Rel(apiGateway, profileApi, "Управляет профилем", "REST/JSON, HTTPS")
+Rel(apiGateway, accessApi, "Управляет доступом", "REST/JSON, HTTPS")
+Rel(authApi, authService, "Передаёт учётные данные")
+Rel(profileApi, principalRepository, "Читает и изменяет профиль")
+Rel(accessApi, accessService, "Передаёт назначения прав")
+Rel(authService, passwordHasher, "Проверяет пароль")
+Rel(authService, tokenService, "Запрашивает токены")
+Rel(authService, principalRepository, "Читает и создаёт пользователя")
+Rel(accessService, principalRepository, "Читает principal и группы")
+Rel(accessService, permissionRepository, "Читает и сохраняет права")
+Rel(principalRepository, identityDb, "Читает и записывает", "SQL")
+Rel(permissionRepository, identityDb, "Читает и записывает", "SQL")
+
+SHOW_LEGEND()
+@enduml

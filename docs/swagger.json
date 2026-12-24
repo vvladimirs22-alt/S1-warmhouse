@@ -1,0 +1,1872 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Smart Home Device Management API",
+    "version": "1.0.0",
+    "description": "Компактный REST API микросервиса управления устройствами. Полная архивная спецификация находится в swagger_full.json."
+  },
+  "servers": [
+    {
+      "url": "https://api.smarthome.example",
+      "description": "API Gateway"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Devices",
+      "description": "Регистрация, получение, изменение и размещение устройств"
+    },
+    {
+      "name": "Device settings",
+      "description": "Настройки устройств"
+    },
+    {
+      "name": "Device state",
+      "description": "Техническое состояние оборудования"
+    },
+    {
+      "name": "Device commands",
+      "description": "Команды отопительным устройствам"
+    }
+  ],
+  "paths": {
+    "/api/v1/devices": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Зарегистрировать устройство",
+        "operationId": "registerDevice",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceCreate"
+              },
+              "example": {
+                "type": "temperature_sensor",
+                "houseId": "f530dd69-dfd6-43a8-88aa-d60f89d1120c",
+                "roomId": "8dfa96a7-45f1-46ae-a645-c1f56372517a",
+                "serialNumber": "TS-2026-000042",
+                "name": "Датчик в гостиной",
+                "firmwareVersion": "1.4.2",
+                "specification": {
+                  "measurementUnit": "celsius",
+                  "minimumValue": -40.0,
+                  "maximumValue": 85.0,
+                  "accuracy": 0.1
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Некорректный запрос",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется аутентификация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недостаточно прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Устройство не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Нарушено бизнес-правило",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Устройство зарегистрировано",
+            "headers": {
+              "Location": {
+                "description": "URI устройства",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                },
+                "example": {
+                  "type": "temperature_sensor",
+                  "houseId": "f530dd69-dfd6-43a8-88aa-d60f89d1120c",
+                  "roomId": "8dfa96a7-45f1-46ae-a645-c1f56372517a",
+                  "serialNumber": "TS-2026-000042",
+                  "name": "Датчик в гостиной",
+                  "firmwareVersion": "1.4.2",
+                  "specification": {
+                    "measurementUnit": "celsius",
+                    "minimumValue": -40.0,
+                    "maximumValue": 85.0,
+                    "accuracy": 0.1
+                  },
+                  "id": "21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "lifecycleStatus": "active",
+                  "createdAt": "2026-12-23T12:30:00Z",
+                  "updatedAt": "2026-12-23T12:30:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Получить доступные устройства",
+        "operationId": "listDevices",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "houseId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "roomId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "categoryCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "temperature_sensor",
+                "heating_device"
+              ]
+            }
+          },
+          {
+            "name": "lifecycleStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Device"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{deviceId}": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Получить устройство",
+        "operationId": "getDevice",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор устройства",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "21b26f1c-4c50-4ae3-9410-dc5138d68241"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Устройство найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                },
+                "example": {
+                  "type": "temperature_sensor",
+                  "houseId": "f530dd69-dfd6-43a8-88aa-d60f89d1120c",
+                  "roomId": "8dfa96a7-45f1-46ae-a645-c1f56372517a",
+                  "serialNumber": "TS-2026-000042",
+                  "name": "Датчик в гостиной",
+                  "firmwareVersion": "1.4.2",
+                  "specification": {
+                    "measurementUnit": "celsius",
+                    "minimumValue": -40.0,
+                    "maximumValue": 85.0,
+                    "accuracy": 0.1
+                  },
+                  "id": "21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "lifecycleStatus": "active",
+                  "createdAt": "2026-12-23T12:30:00Z",
+                  "updatedAt": "2026-12-23T12:30:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется аутентификация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недостаточно прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Устройство не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Изменить устройство или его размещение",
+        "operationId": "updateDevice",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор устройства",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "21b26f1c-4c50-4ae3-9410-dc5138d68241"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevicePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Некорректный запрос",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется аутентификация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недостаточно прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Устройство не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Нарушено бизнес-правило",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Устройство изменено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                },
+                "example": {
+                  "type": "temperature_sensor",
+                  "houseId": "f530dd69-dfd6-43a8-88aa-d60f89d1120c",
+                  "roomId": "8dfa96a7-45f1-46ae-a645-c1f56372517a",
+                  "serialNumber": "TS-2026-000042",
+                  "name": "Датчик в гостиной",
+                  "firmwareVersion": "1.4.2",
+                  "specification": {
+                    "measurementUnit": "celsius",
+                    "minimumValue": -40.0,
+                    "maximumValue": 85.0,
+                    "accuracy": 0.1
+                  },
+                  "id": "21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "lifecycleStatus": "active",
+                  "createdAt": "2026-12-23T12:30:00Z",
+                  "updatedAt": "2026-12-23T12:30:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Снять устройство с регистрации",
+        "operationId": "decommissionDevice",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Операция выполнена"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{deviceId}/commands": {
+      "post": {
+        "tags": [
+          "Device commands"
+        ],
+        "summary": "Отправить команду устройству",
+        "operationId": "sendDeviceCommand",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор устройства",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "21b26f1c-4c50-4ae3-9410-dc5138d68241"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "7ac9938c-89cb-4b79-9096-79904d790c06"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceCommand"
+              },
+              "example": {
+                "action": "set_power",
+                "value": 60,
+                "unit": "percent",
+                "expiresAt": "2026-12-23T15:00:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Некорректный запрос",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется аутентификация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недостаточно прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Устройство не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Нарушено бизнес-правило",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Команда принята",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandAccepted"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{deviceId}/placement": {
+      "put": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Привязать устройство к помещению",
+        "operationId": "setDevicePlacement",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevicePlacement"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Удалить привязку устройства к помещению, сохранив принадлежность дому",
+        "operationId": "clearDevicePlacement",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Операция выполнена"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{deviceId}/settings": {
+      "get": {
+        "tags": [
+          "Device settings"
+        ],
+        "summary": "Получить настройки устройства",
+        "operationId": "getDeviceSettings",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SettingValue"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{deviceId}/settings/{definitionId}": {
+      "put": {
+        "tags": [
+          "Device settings"
+        ],
+        "summary": "Установить значение настройки",
+        "operationId": "setDeviceSetting",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "definitionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingValue"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingValue"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Device settings"
+        ],
+        "summary": "Вернуть настройку к значению по умолчанию",
+        "operationId": "resetDeviceSetting",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "definitionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Операция выполнена"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{deviceId}/state": {
+      "get": {
+        "tags": [
+          "Device state"
+        ],
+        "summary": "Получить последнее состояние устройства",
+        "operationId": "getDeviceState",
+        "security": [
+          {
+            "bearerAuth": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceState"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Device state"
+        ],
+        "summary": "Обновить техническое состояние устройства",
+        "operationId": "updateDeviceState",
+        "security": [
+          {
+            "deviceToken": [
+
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор устройства",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "21b26f1c-4c50-4ae3-9410-dc5138d68241"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceState"
+              },
+              "example": {
+                "powerState": "on",
+                "healthStatus": "online",
+                "firmwareVersion": "1.5.0",
+                "reportedAt": "2026-12-23T12:45:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Состояние обновлено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется аутентификация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недостаточно прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Устройство не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://smarthome.example/problems/device-not-found",
+                  "title": "Device not found",
+                  "status": 404,
+                  "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+                  "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+                  "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DeviceCreate": {
+        "type": "object",
+        "required": [
+          "type",
+          "houseId",
+          "serialNumber",
+          "name",
+          "specification"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "temperature_sensor",
+              "heating_device"
+            ]
+          },
+          "houseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roomId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "serialNumber": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "firmwareVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "specification": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TemperatureSensorSpecification"
+              },
+              {
+                "$ref": "#/components/schemas/HeatingDeviceSpecification"
+              }
+            ]
+          }
+        },
+        "example": {
+          "type": "temperature_sensor",
+          "houseId": "f530dd69-dfd6-43a8-88aa-d60f89d1120c",
+          "roomId": "8dfa96a7-45f1-46ae-a645-c1f56372517a",
+          "serialNumber": "TS-2026-000042",
+          "name": "Датчик в гостиной",
+          "firmwareVersion": "1.4.2",
+          "specification": {
+            "measurementUnit": "celsius",
+            "minimumValue": -40.0,
+            "maximumValue": 85.0,
+            "accuracy": 0.1
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "correlationId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "example": {
+          "type": "https://smarthome.example/problems/device-not-found",
+          "title": "Device not found",
+          "status": 404,
+          "detail": "Device 21b26f1c-4c50-4ae3-9410-dc5138d68241 does not exist",
+          "instance": "/api/v1/devices/21b26f1c-4c50-4ae3-9410-dc5138d68241",
+          "correlationId": "6484f697-78cc-4821-8c11-4cf24dd62c67"
+        }
+      },
+      "Device": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DeviceCreate"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "lifecycleStatus",
+              "createdAt",
+              "updatedAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "readOnly": true
+              },
+              "lifecycleStatus": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "inactive",
+                  "decommissioned"
+                ]
+              },
+              "state": {
+                "$ref": "#/components/schemas/DeviceState"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "readOnly": true
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "readOnly": true
+              }
+            }
+          }
+        ],
+        "example": {
+          "type": "temperature_sensor",
+          "houseId": "f530dd69-dfd6-43a8-88aa-d60f89d1120c",
+          "roomId": "8dfa96a7-45f1-46ae-a645-c1f56372517a",
+          "serialNumber": "TS-2026-000042",
+          "name": "Датчик в гостиной",
+          "firmwareVersion": "1.4.2",
+          "specification": {
+            "measurementUnit": "celsius",
+            "minimumValue": -40.0,
+            "maximumValue": 85.0,
+            "accuracy": 0.1
+          },
+          "id": "21b26f1c-4c50-4ae3-9410-dc5138d68241",
+          "lifecycleStatus": "active",
+          "createdAt": "2026-12-23T12:30:00Z",
+          "updatedAt": "2026-12-23T12:30:00Z"
+        }
+      },
+      "DevicePatch": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "firmwareVersion": {
+            "type": "string"
+          },
+          "lifecycleStatus": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        "example": {
+          "name": "Датчик у окна",
+          "firmwareVersion": "1.5.0"
+        }
+      },
+      "DeviceCommand": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "turn_on",
+              "turn_off",
+              "set_power"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "percent"
+            ],
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "example": {
+          "action": "set_power",
+          "value": 60,
+          "unit": "percent",
+          "expiresAt": "2026-12-23T15:00:00Z"
+        }
+      },
+      "CommandAccepted": {
+        "type": "object",
+        "required": [
+          "commandId",
+          "deviceId",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "commandId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "example": {
+          "commandId": "83414196-7e6a-4910-8102-252cc5f477cc",
+          "deviceId": "600b623e-c05c-4cf3-8969-d06800914bb0",
+          "status": "queued",
+          "createdAt": "2026-12-23T13:10:00Z"
+        }
+      },
+      "DevicePlacement": {
+        "type": "object",
+        "required": [
+          "roomId"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SettingValue": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "description": "Значение проверяется по SettingDefinition.valueType"
+          }
+        }
+      },
+      "DeviceState": {
+        "type": "object",
+        "required": [
+          "powerState",
+          "healthStatus",
+          "reportedAt"
+        ],
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "powerState": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off",
+              "unknown"
+            ]
+          },
+          "healthStatus": {
+            "type": "string",
+            "enum": [
+              "online",
+              "offline",
+              "degraded",
+              "fault"
+            ]
+          },
+          "firmwareVersion": {
+            "type": "string"
+          },
+          "reportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "example": {
+          "powerState": "on",
+          "healthStatus": "online",
+          "firmwareVersion": "1.5.0",
+          "reportedAt": "2026-12-23T12:45:00Z"
+        }
+      },
+      "TemperatureSensorSpecification": {
+        "type": "object",
+        "required": [
+          "measurementUnit",
+          "minimumValue",
+          "maximumValue",
+          "accuracy"
+        ],
+        "properties": {
+          "measurementUnit": {
+            "type": "string",
+            "enum": [
+              "celsius"
+            ]
+          },
+          "minimumValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "maximumValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "accuracy": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0
+          }
+        }
+      },
+      "HeatingDeviceSpecification": {
+        "type": "object",
+        "required": [
+          "ratedPowerWatts",
+          "minimumTargetTemperature",
+          "maximumTargetTemperature",
+          "supportsModulation"
+        ],
+        "properties": {
+          "ratedPowerWatts": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minimumTargetTemperature": {
+            "type": "number"
+          },
+          "maximumTargetTemperature": {
+            "type": "number"
+          },
+          "supportsModulation": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Требуется аутентификация",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Недостаточно прав",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Некорректный запрос",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Ресурс не найден",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Конфликт состояния ресурса",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "Нарушено бизнес-правило",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "deviceToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Authorization: Device <token>"
+      }
+    }
+  }
+}

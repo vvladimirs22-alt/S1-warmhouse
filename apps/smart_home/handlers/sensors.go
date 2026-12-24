@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"time"
 
 	"smarthome/db"
 	"smarthome/models"
@@ -18,13 +19,15 @@ import (
 type SensorHandler struct {
 	DB                 *db.DB
 	TemperatureService *services.TemperatureService
+	Microservices      *services.MicroserviceClient
 }
 
 // NewSensorHandler creates a new SensorHandler
-func NewSensorHandler(db *db.DB, temperatureService *services.TemperatureService) *SensorHandler {
+func NewSensorHandler(db *db.DB, temperatureService *services.TemperatureService, microservices *services.MicroserviceClient) *SensorHandler {
 	return &SensorHandler{
 		DB:                 db,
 		TemperatureService: temperatureService,
+		Microservices:      microservices,
 	}
 }
 
@@ -53,6 +56,9 @@ func (h *SensorHandler) GetSensors(c *gin.Context) {
 	// Update temperature sensors with real-time data from the external API
 	for i, sensor := range sensors {
 		if sensor.Type == models.Temperature {
+			if h.applyLatestTelemetry(&sensors[i]) {
+				continue
+			}
 			tempData, err := h.TemperatureService.GetTemperatureByID(fmt.Sprintf("%d", sensor.ID))
 			if err == nil {
 				// Update sensor with real-time data
@@ -85,6 +91,10 @@ func (h *SensorHandler) GetSensorByID(c *gin.Context) {
 
 	// If this is a temperature sensor, fetch real-time data from the temperature API
 	if sensor.Type == models.Temperature {
+		if h.applyLatestTelemetry(&sensor) {
+			c.JSON(http.StatusOK, sensor)
+			return
+		}
 		tempData, err := h.TemperatureService.GetTemperatureByID(fmt.Sprintf("%d", sensor.ID))
 		if err == nil {
 			// Update sensor with real-time data
@@ -141,6 +151,13 @@ func (h *SensorHandler) CreateSensor(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+	if externalID, integrationErr := h.Microservices.RegisterDevice(sensor); integrationErr != nil {
+		log.Printf("Device Management is unavailable; sensor %d remains in legacy mode: %v", sensor.ID, integrationErr)
+	} else if integrationErr = h.DB.SetSensorExternalID(context.Background(), sensor.ID, externalID); integrationErr != nil {
+		log.Printf("Failed to persist external device id for sensor %d: %v", sensor.ID, integrationErr)
+	} else {
+		sensor.ExternalID = externalID
+	}
 
 	c.JSON(http.StatusCreated, sensor)
 }
@@ -176,6 +193,12 @@ func (h *SensorHandler) DeleteSensor(c *gin.Context) {
 		return
 	}
 
+	sensor, lookupErr := h.DB.GetSensorByID(context.Background(), id)
+	if lookupErr == nil && sensor.ExternalID != "" {
+		if integrationErr := h.Microservices.DeleteDevice(sensor.ExternalID); integrationErr != nil {
+			log.Printf("Failed to decommission device %s; deleting legacy sensor anyway: %v", sensor.ExternalID, integrationErr)
+		}
+	}
 	err = h.DB.DeleteSensor(context.Background(), id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -208,6 +231,27 @@ func (h *SensorHandler) UpdateSensorValue(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+	sensor, lookupErr := h.DB.GetSensorByID(context.Background(), id)
+	if lookupErr == nil && sensor.ExternalID != "" {
+		if integrationErr := h.Microservices.SendMeasurement(sensor.ExternalID, request.Value, time.Now()); integrationErr != nil {
+			log.Printf("Telemetry is unavailable; value is kept in the monolith: %v", integrationErr)
+		}
+	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Sensor value updated successfully"})
+}
+
+func (h *SensorHandler) applyLatestTelemetry(sensor *models.Sensor) bool {
+	if sensor.ExternalID == "" {
+		return false
+	}
+	value, quality, observedAt, err := h.Microservices.LatestMeasurement(sensor.ExternalID)
+	if err != nil {
+		log.Printf("Telemetry lookup failed for sensor %d, using legacy source: %v", sensor.ID, err)
+		return false
+	}
+	sensor.Value = value
+	sensor.Status = quality
+	sensor.LastUpdated = observedAt
+	return true
 }

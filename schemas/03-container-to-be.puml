@@ -1,0 +1,53 @@
+@startuml 03-container-to-be
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Диграмма контейнеров - Будущее состояние
+
+Person(resident, "Житель дома", "Управляет домом, устройствами и климатом, просматривает телеметрию")
+Person(administrator, "Администратор", "Управляет пользователями, группами и правами доступа")
+System_Ext(iotDevices, "Устройства теплого дома", "Датчики и отопительные устройства")
+System_Ext(notificationService, "Сервис уведомлений", "Доставляет сообщения пользователям")
+
+System_Boundary(warmHouse, "Система «Тёплый дом»") {
+    Container(clientApp, "Клиентское приложение", "Web/Mobile", "Пользовательский интерфейс")
+    Container(apiGateway, "API Gateway", "HTTP reverse proxy", "Единая точка входа, маршрутизация запросов и проверка токенов")
+    Container(identityService, "Сервис пользователей и доступа", "Микросервис", "Аутентификация, профили, группы и права доступа")
+    Container(homeService, "Сервис управления домом", "Микросервис", "Дома, помещения и доступ пользователей к ним")
+    Container(deviceService, "Сервис управления устройствами", "Микросервис", "Регистрация, настройка, размещение и состояние устройств")
+    Container(telemetryService, "Сервис телеметрии", "Микросервис", "Приём, проверка, хранение и агрегация показаний")
+    Container(climateService, "Сервис управления климатом", "Микросервис", "Целевая температура, правила, расписания и команды отоплению")
+    Container(messageBroker, "Брокер сообщений", "Kafka/RabbitMQ", "Асинхронно доставляет телеметрию, изменения состояния и команды")
+    ContainerDb(identityDb, "БД пользователей", "PostgreSQL", "Пользователи, группы, профили и права")
+    ContainerDb(homeDb, "БД домов", "PostgreSQL", "Дома, помещения и назначения доступа")
+    ContainerDb(deviceDb, "БД устройств", "PostgreSQL", "Устройства, типы, настройки и текущее состояние")
+    ContainerDb(telemetryDb, "БД телеметрии", "PostgreSQL", "Исторические показания и агрегаты")
+    ContainerDb(climateDb, "БД климата", "PostgreSQL", "Целевые значения, правила и расписания")
+}
+
+Rel(resident, clientApp, "Управляет домом, устройствами и климатом", "HTTPS")
+Rel(administrator, clientApp, "Управляет пользователями, группами и правами доступа", "HTTPS")
+Rel(clientApp, apiGateway, "Вызывает API", "REST/JSON, HTTPS")
+Rel(apiGateway, identityService, "Аутентифицирует и управляет доступом", "REST/JSON, HTTPS")
+Rel(apiGateway, homeService, "Управляет домами и помещениями", "REST/JSON, HTTPS")
+Rel(apiGateway, deviceService, "Управляет устройствами", "REST/JSON, HTTPS")
+Rel(apiGateway, telemetryService, "Читает текущие и исторические показания", "REST/JSON, HTTPS")
+Rel(apiGateway, climateService, "Управляет климатом", "REST/JSON, HTTPS")
+Rel(homeService, identityService, "Проверяет пользователя и права", "REST/JSON, HTTPS")
+Rel(deviceService, homeService, "Проверяет дом и помещение", "REST/JSON, HTTPS")
+Rel(climateService, homeService, "Получает структуру дома", "REST/JSON, HTTPS")
+Rel(iotDevices, telemetryService, "Передают показания", "MQTT/HTTPS")
+Rel(iotDevices, deviceService, "Передают состояние", "MQTT/HTTPS")
+Rel(telemetryService, messageBroker, "Публикует проверенные показания", "Events")
+Rel(deviceService, messageBroker, "Публикует изменения состояния и получает команды", "Events")
+Rel(messageBroker, climateService, "Доставляет показания и изменения устройств", "Events")
+Rel(climateService, messageBroker, "Публикует команды устройствам и события климата", "Events")
+Rel(deviceService, iotDevices, "Отправляет команды", "MQTT/HTTPS")
+Rel(climateService, notificationService, "Отправляет предупреждения", "REST/JSON, HTTPS")
+Rel(identityService, identityDb, "Читает и записывает", "SQL")
+Rel(homeService, homeDb, "Читает и записывает", "SQL")
+Rel(deviceService, deviceDb, "Читает и записывает", "SQL")
+Rel(telemetryService, telemetryDb, "Читает и записывает", "SQL")
+Rel(climateService, climateDb, "Читает и записывает", "SQL")
+
+SHOW_LEGEND()
+@enduml

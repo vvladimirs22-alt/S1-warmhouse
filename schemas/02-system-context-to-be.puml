@@ -1,0 +1,25 @@
+@startuml 02-system-context-to-be
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Smart Home - Будущее состояние
+
+Person(resident, "Житель дома", "Управляет домом, устройствами, климатом, просматривает телеметрию")
+Person(administrator, "Администратор", "Управляет пользователями, группами и правами доступа")
+System(warmHouse, "Smart Home", "Управляет домами и устройствами, собирает телеметрию и автоматически поддерживает климат")
+System_Ext(sensors, "Датчики теплого дома", "Измеряют температуру и передают телеметрию и своё состояние")
+System_Ext(heatingDevices, "Отопительные устройства", "Передают состояние и исполняют команды управления климатом")
+System_Ext(notificationService, "Сервис уведомлений", "Доставляет пользователям сообщения о важных событиях и неисправностях")
+
+Rel(resident, warmHouse, "Настраивает дом и климат, просматривает показания", "Web/Mobile, HTTPS")
+Rel(administrator, warmHouse, "Управляет пользователями и доступом", "Web, HTTPS")
+Rel(sensors, warmHouse, "Передают телеметрию и состояние", "MQTT/HTTPS")
+Rel(heatingDevices, warmHouse, "Передают текущее состояние", "MQTT/HTTPS")
+Rel(warmHouse, heatingDevices, "Отправляет команды включения, выключения и изменения режима", "MQTT/HTTPS")
+Rel(warmHouse, notificationService, "Отправляет уведомления", "HTTPS")
+
+note top of administrator
+  Под администратором понимается жилец дома, имеющий административный доступ к системе. Например один из родителей. 
+end note
+
+SHOW_LEGEND()
+@enduml
