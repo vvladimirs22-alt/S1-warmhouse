@@ -31,6 +31,10 @@ func main() {
 	temperatureAPIURL := getEnv("TEMPERATURE_API_URL", "http://temperature-api:8081")
 	temperatureService := services.NewTemperatureService(temperatureAPIURL)
 	log.Printf("Temperature service initialized with API URL: %s\n", temperatureAPIURL)
+	microserviceClient := services.NewMicroserviceClient(
+		getEnv("DEVICE_SERVICE_URL", "http://device-service:8082"),
+		getEnv("TELEMETRY_SERVICE_URL", "http://telemetry-service:8083"),
+	)
 
 	// Initialize router
 	router := gin.Default()
@@ -46,7 +50,7 @@ func main() {
 	apiRoutes := router.Group("/api/v1")
 
 	// Register sensor routes
-	sensorHandler := handlers.NewSensorHandler(database, temperatureService)
+	sensorHandler := handlers.NewSensorHandler(database, temperatureService, microserviceClient)
 	sensorHandler.RegisterRoutes(apiRoutes)
 
 	// Start server

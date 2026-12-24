@@ -27,6 +27,10 @@ func New(connString string) (*DB, error) {
 	if err := pool.Ping(context.Background()); err != nil {
 		return nil, fmt.Errorf("unable to ping database: %w", err)
 	}
+	if _, err := pool.Exec(context.Background(), "ALTER TABLE sensors ADD COLUMN IF NOT EXISTS external_id UUID"); err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("unable to apply sensor integration migration: %w", err)
+	}
 
 	return &DB{Pool: pool}, nil
 }
@@ -41,7 +45,7 @@ func (db *DB) Close() {
 // GetSensors retrieves all sensors from the database
 func (db *DB) GetSensors(ctx context.Context) ([]models.Sensor, error) {
 	query := `
-		SELECT id, name, type, location, value, unit, status, last_updated, created_at
+		SELECT id, COALESCE(external_id::text, ''), name, type, location, value, unit, status, last_updated, created_at
 		FROM sensors
 		ORDER BY id
 	`
@@ -57,6 +61,7 @@ func (db *DB) GetSensors(ctx context.Context) ([]models.Sensor, error) {
 		var s models.Sensor
 		err := rows.Scan(
 			&s.ID,
+			&s.ExternalID,
 			&s.Name,
 			&s.Type,
 			&s.Location,
@@ -82,7 +87,7 @@ func (db *DB) GetSensors(ctx context.Context) ([]models.Sensor, error) {
 // GetSensorByID retrieves a sensor by its ID
 func (db *DB) GetSensorByID(ctx context.Context, id int) (models.Sensor, error) {
 	query := `
-		SELECT id, name, type, location, value, unit, status, last_updated, created_at
+		SELECT id, COALESCE(external_id::text, ''), name, type, location, value, unit, status, last_updated, created_at
 		FROM sensors
 		WHERE id = $1
 	`
@@ -90,6 +95,7 @@ func (db *DB) GetSensorByID(ctx context.Context, id int) (models.Sensor, error) 
 	var s models.Sensor
 	err := db.Pool.QueryRow(ctx, query, id).Scan(
 		&s.ID,
+		&s.ExternalID,
 		&s.Name,
 		&s.Type,
 		&s.Location,
@@ -111,7 +117,7 @@ func (db *DB) CreateSensor(ctx context.Context, s models.SensorCreate) (models.S
 	query := `
 		INSERT INTO sensors (name, type, location, unit, status, last_updated, created_at)
 		VALUES ($1, $2, $3, $4, 'inactive', $5, $5)
-		RETURNING id, name, type, location, value, unit, status, last_updated, created_at
+		RETURNING id, COALESCE(external_id::text, ''), name, type, location, value, unit, status, last_updated, created_at
 	`
 
 	now := time.Now()
@@ -124,6 +130,7 @@ func (db *DB) CreateSensor(ctx context.Context, s models.SensorCreate) (models.S
 		now,
 	).Scan(
 		&sensor.ID,
+		&sensor.ExternalID,
 		&sensor.Name,
 		&sensor.Type,
 		&sensor.Location,
@@ -191,12 +198,13 @@ func (db *DB) UpdateSensor(ctx context.Context, id int, s models.SensorUpdate) (
 
 	// Add the WHERE clause and RETURNING clause
 	query += ` WHERE id = $` + fmt.Sprintf("%d", argCount) + `
-		RETURNING id, name, type, location, value, unit, status, last_updated, created_at`
+		RETURNING id, COALESCE(external_id::text, ''), name, type, location, value, unit, status, last_updated, created_at`
 	args = append(args, id)
 
 	var sensor models.Sensor
 	err = db.Pool.QueryRow(ctx, query, args...).Scan(
 		&sensor.ID,
+		&sensor.ExternalID,
 		&sensor.Name,
 		&sensor.Type,
 		&sensor.Location,
@@ -211,6 +219,18 @@ func (db *DB) UpdateSensor(ctx context.Context, id int, s models.SensorUpdate) (
 	}
 
 	return sensor, nil
+}
+
+// SetSensorExternalID links a legacy sensor to the UUID assigned by Device Management.
+func (db *DB) SetSensorExternalID(ctx context.Context, id int, externalID string) error {
+	result, err := db.Pool.Exec(ctx, "UPDATE sensors SET external_id = $1 WHERE id = $2", externalID, id)
+	if err != nil {
+		return fmt.Errorf("error linking sensor to device: %w", err)
+	}
+	if result.RowsAffected() == 0 {
+		return errors.New("sensor not found")
+	}
+	return nil
 }
 
 // DeleteSensor deletes a sensor by its ID

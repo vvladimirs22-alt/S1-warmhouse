@@ -26,7 +26,12 @@ Alternatively, you can run Docker Compose directly:
 docker-compose up -d
 ```
 
-The API will be available at http://localhost:8080
+The APIs will be available at:
+
+- legacy Go monolith: http://localhost:8080
+- temperature mock: http://localhost:8081
+- Java Device Management: http://localhost:8082
+- C# Telemetry: http://localhost:8083
 
 ### Option 2: Manual setup
 
